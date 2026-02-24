@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Couple Walaaa 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background: linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+color:white;
+text-align:center;
+}
+
+h1{
+color:#ff4da6;
+}
+
+.page{
+display:none;
+padding:20px;
+}
+
+.active{
+display:block;
+}
+
+.container{
+background: rgba(255,255,255,0.05);
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 25px #ff4da6;
+margin-top:20px;
+}
+
+input, textarea{
+width:90%;
+padding:10px;
+margin:10px;
+border-radius:15px;
+border:none;
+}
+
+button{
+padding:10px 20px;
+border:none;
+border-radius:20px;
+background:#ff4da6;
+color:white;
+margin:10px;
+cursor:pointer;
+}
+
+nav{
+background:black;
+padding:10px;
+}
+
+nav button{
+background:none;
+color:white;
+border:none;
+font-size:16px;
+margin:5px;
+}
+
+img,video{
+width:90%;
+margin:10px;
+border-radius:15px;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<button onclick="showPage('main')">Home 💖</button>
+<button onclick="showPage('diary')">Diary 💌</button>
+<button onclick="showPage('secret')">Secret 🔐</button>
+</nav>
+
+<!-- MAIN PAGE -->
+<div id="main" class="page active">
+<h1>💖 Couple Walaaa 💖</h1>
+
+<div class="container">
+<input type="text" id="yourName" placeholder="Your Name">
+<input type="text" id="partnerName" placeholder="Partner Name">
+<input type="date" id="startDate">
+
+<button onclick="saveMain()">Save</button>
+
+<h3 id="togetherDays"></h3>
+<h3 id="anniversary"></h3>
+
+<h2>Love Meter 💕</h2>
+<input type="range" min="0" max="100" id="loveRange" onchange="updateLove()">
+<h3 id="loveValue"></h3>
+</div>
+</div>
+
+<!-- DIARY PAGE -->
+<div id="diary" class="page">
+<h1>💌 Love Diary 💌</h1>
+
+<div class="container">
+<textarea id="diaryText" rows="8" placeholder="Write your love memories..."></textarea>
+<br>
+<button onclick="saveDiary()">Save Diary</button>
+</div>
+</div>
+
+<!-- SECRET PAGE -->
+<div id="secret" class="page">
+<h1>🔐 Secret Memories 🔐</h1>
+
+<div class="container">
+<input type="file" id="fileInput" multiple>
+<br>
+<button onclick="saveFiles()">Save Files</button>
+
+<div id="preview"></div>
+</div>
+</div>
+
+<script>
+function showPage(page){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(page).classList.add('active');
+}
+
+function saveMain(){
+localStorage.setItem("yourName",yourName.value);
+localStorage.setItem("partnerName",partnerName.value);
+localStorage.setItem("startDate",startDate.value);
+alert("Saved 💖");
+calculateDays();
+}
+
+function calculateDays(){
+let date=localStorage.getItem("startDate");
+if(date){
+let start=new Date(date);
+let today=new Date();
+let diff=Math.floor((today-start)/(1000*60*60*24));
+togetherDays.innerHTML="Together for "+diff+" days 💕";
+
+let nextAnn=new Date(start);
+nextAnn.setFullYear(today.getFullYear());
+if(nextAnn<today){
+nextAnn.setFullYear(today.getFullYear()+1);
+}
+let diffAnn=Math.floor((nextAnn-today)/(1000*60*60*24));
+anniversary.innerHTML="Next Anniversary in "+diffAnn+" days 🎉";
+}
+}
+
+function updateLove(){
+loveValue.innerHTML="Love Level: "+loveRange.value+"% 💕";
+localStorage.setItem("loveLevel",loveRange.value);
+}
+
+function saveDiary(){
+localStorage.setItem("diary",diaryText.value);
+alert("Diary Saved 💌");
+}
+
+function saveFiles(){
+let files=fileInput.files;
+let preview=document.getElementById("preview");
+preview.innerHTML="";
+for(let i=0;i<files.length;i++){
+let reader=new FileReader();
+reader.onload=function(e){
+localStorage.setItem("file"+i,e.target.result);
+displayFile(e.target.result);
+}
+reader.readAsDataURL(files[i]);
+}
+alert("Saved 🔐");
+}
+
+function displayFile(src){
+let preview=document.getElementById("preview");
+if(src.includes("video")){
+preview.innerHTML+=`<video controls src="${src}"></video>`;
+}else{
+preview.innerHTML+=`<img src="${src}">`;
+}
+}
+
+window.onload=function(){
+yourName.value=localStorage.getItem("yourName")||"";
+partnerName.value=localStorage.getItem("partnerName")||"";
+startDate.value=localStorage.getItem("startDate")||"";
+diaryText.value=localStorage.getItem("diary")||"";
+loveRange.value=localStorage.getItem("loveLevel")||0;
+updateLove();
+calculateDays();
+}
+</script>
+
+</body>
+</html>
